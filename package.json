@@ -10,7 +10,6 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:migration": "node scripts/build-supabase-migration.mjs",
     "db:validate": "bash scripts/validate-db.sh",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "icons": "python3 scripts/gen-icons.py"

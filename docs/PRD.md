@@ -198,7 +198,7 @@ Eventbrite API (one private token with multi-organization access; backfill, sche
 | D3 | Custom PWA on managed services rather than no-code assembly (alternatives weighed in v0.1: Google Forms + Sheets + Apps Script, Airtable, Glide) | 2026-09-22 |
 | D4 | **Rollout:** DMV pilot → New York and Texas → all US | 2026-09-23 |
 | D5 | **Historical data:** ~30,000 records in a Google Sheet, imported per the import template | 2026-09-23 |
-| D6 | **Ownership and budget:** KG is admin, budget owner, and long-term steward; start minimal on free tiers. All service accounts are created under the project Google account **novasahajameditation@gmail.com**, with KG's personal account as recovery and backup admin (see [SETUP_ACCOUNTS.md](SETUP_ACCOUNTS.md)) | 2026-09-23 |
+| D6 | **Ownership and budget:** KG is admin, budget owner, and long-term steward; start minimal on free tiers. All service accounts are created under the project Google account **novasahajameditation@gmail.com** (except GitHub and Vercel, which use KG's personal GitHub account `kgautam2103`, decided 2026-12-21), with KG's personal account as recovery and backup admin (see [SETUP_ACCOUNTS.md](SETUP_ACCOUNTS.md)) | 2026-09-23 |
 | D7 | **Consent:** no written consent statement at intake for now; opt-out always available; revisit later | 2026-09-23 |
 | D8 | **Messaging channels:** SMS **and** WhatsApp | 2026-09-23 |
 | D9 | **Eventbrite:** one API key with access to multiple organizations; a backfill script pulls seekers from all events in all organizations, then ongoing sync | 2026-09-23 |

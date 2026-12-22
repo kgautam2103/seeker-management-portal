@@ -284,7 +284,7 @@ Field lists are complete for the first pass; types follow the DDL. `center_id` m
 
 ## 5. Access control (row-level security)
 
-RLS is enabled on every center-scoped table. Three helper functions do the work:
+RLS is enabled on every table; `npm run db:validate` fails if one is missed. Three helper functions do the work:
 
 - `current_app_user_id()` — reads the session's user id. The DDL reads `current_setting('app.user_id')`; on Supabase, replace the body with `select auth.uid()`.
 - `visible_center_ids()` — the set of centers the current user may see: all centers for `admin`; the user's assigned centers for `volunteer_coordinator` and `instructor`; every center in the region for `regional_coordinator`.
@@ -297,9 +297,22 @@ Each scoped table gets one policy of the form:
 ```sql
 create policy attendance_center_scope on attendance
   for all
-  using      (center_visible(center_id))
-  with check (center_visible(center_id));
+  using      (center_id in (select visible_center_ids()) or (center_id is null and (select is_admin())))
+  with check (center_id in (select visible_center_ids()) or (center_id is null and (select is_admin())));
 ```
+
+This is `center_visible(center_id)` written out, so the caller's centers are looked up once per query rather than once per row. `is_admin()` and `visible_center_ids()` run with the owner's rights (`security definer`) because `role_assignment`'s own policies call `is_admin()`.
+
+Tables without a center:
+
+| Table | Read | Write |
+|---|---|---|
+| `role_assignment`, `app_user` | own rows; admin sees all | admin only |
+| `region`, `center` | any signed-in user | admin only |
+| `push_subscription` | own rows | own rows |
+| `import_batch`, `import_row`, `eventbrite_org`, `eventbrite_event`, `rule_run` | admin only | admin only (jobs use the service role) |
+
+The first admin has to be added by the database owner in the Supabase SQL editor, since only an admin can grant roles.
 
 Exceptions: `message` also allows rows where `user_id = current_app_user_id()` so instructors see their own reminders; `template`, `rule`, `suppression`, and `audit_log` are admin-only for writes and readable by all authenticated users (suppression must be readable by the sender).
 

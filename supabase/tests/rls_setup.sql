@@ -24,3 +24,11 @@ do $$ begin
     create role app_test login password 'pw' nosuperuser nobypassrls in role authenticated;
   end if;
 end $$;
+-- Signed in, but never given a role. Plus staff-only rows the access tests try to reach.
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-000000000023', 'norole@example.com');
+insert into import_batch (id, uploaded_by, template_version) values
+  ('00000000-0000-0000-0000-000000000051', '00000000-0000-0000-0000-000000000099', 'v1');
+insert into import_row (batch_id, row_number, raw, outcome) values
+  ('00000000-0000-0000-0000-000000000051', 1, '{"full_name":"Raw Example"}', 'needs_review');
+insert into push_subscription (user_id, endpoint, p256dh, auth) values
+  ('00000000-0000-0000-0000-000000000021', 'https://push.example/1', 'k', 'a');

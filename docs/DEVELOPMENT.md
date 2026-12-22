@@ -39,14 +39,13 @@ Supabase Studio runs at `http://127.0.0.1:55323`; local magic-link emails are ca
 |---|---|
 | `npm run dev` / `npm run build` / `npm start` | Next.js |
 | `npm run typecheck` / `npm run lint` / `npm test` | What CI runs |
-| `npm run db:migration` | Regenerate `supabase/migrations/…_initial.sql` from `db/schema.sql` |
-| `npm run db:validate` | Load `db/schema.sql` + smoke test, then the Supabase migration + RLS tests, against PostgreSQL 16 in Docker |
+| `npm run db:validate` | Load `db/schema.sql` + smoke test, then the Supabase migrations + RLS tests, and check the two agree, against PostgreSQL 16 in Docker |
 | `npm run db:types` | Generate `src/lib/supabase/database.types.ts` from the local database (requires `supabase start`) |
 | `npm run icons` | Regenerate placeholder PWA icons |
 
 ## Changing the schema
 
-`db/schema.sql` is the readable source of truth for the initial schema. Edit it, run `npm run db:migration`, then `npm run db:validate`. CI fails if the committed migration does not match the regenerated one. Once the schema is live in production, new changes go in as additional migration files instead.
+`db/schema.sql` is the readable source of truth. The hosted database is live, so a migration that has been loaded there is never edited. For each change, edit `db/schema.sql`, add a new file in `supabase/migrations` that makes the same change, then run `npm run db:validate`. It fails if the migrations and `db/schema.sql` do not produce the same schema, or if any table lacks row-level security. Load new migrations into the hosted project with `scripts/push-hosted-db.sh`.
 
 ## Testing the PWA
 
