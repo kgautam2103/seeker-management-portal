@@ -245,7 +245,7 @@ The steward shares the sheet with the importer's service account as Viewer, or u
 
 **CI (GitHub Actions) on every pull request:** typecheck, lint, unit tests; load `db/schema.sql` into a Postgres service container and run `db/smoke_test.sql` (already written); Playwright smoke test of intake and attendance including the offline path.
 
-**Migrations:** `db/schema.sql` remains the readable source of truth for the initial schema; `scripts/build-supabase-migration.mjs` generates `supabase/migrations/20260923000000_initial.sql` from it (swapping in `auth.uid()`, the `auth.users` mirror trigger, and role grants), CI checks the two stay in sync, and later changes are incremental migration files reviewed in pull requests.
+**Migrations:** `db/schema.sql` remains the readable source of truth; changes to the hosted database are incremental files in `supabase/migrations`, reviewed in pull requests. `scripts/build-supabase-schema.mjs` builds the Supabase flavor of `db/schema.sql` (swapping in `auth.uid()`, the `auth.users` mirror trigger, and role grants), and CI checks that the migrations produce the same schema.
 
 **Scaffold notes (2026-09-23):** Next 16 with Turbopack; the service worker is compiled and served by Serwist's route handler at `/serwist/sw.js` rather than a webpack plugin; the session middleware is `src/proxy.ts` (Next 16's name for middleware). See [DEVELOPMENT.md](DEVELOPMENT.md).
 

@@ -1,6 +1,6 @@
 # Accounts, Domain, and Prerequisites
 
-**Owner identity:** every service account below is created with **novasahajameditation@gmail.com** (the project's Google account), not a personal address. KG's personal account is the recovery contact and backup admin. Decided 2026-09-23.
+**Owner identity:** every service account below is created with **novasahajameditation@gmail.com** (the project's Google account), not a personal address. KG's personal account is the recovery contact and backup admin. Decided 2026-09-23. **Exception (2026-12-21):** GitHub and Vercel use KG's personal GitHub account, `kgautam2103` (section 2).
 
 Do these in order; the ones marked *lead time* should start early because someone else's approval is involved.
 
@@ -11,7 +11,7 @@ Do these in order; the ones marked *lead time* should start early because someon
 | Google account 2-Step Verification | ✅ done 2026-09-24 |
 | Vault for credentials | ✅ Google Password Manager on the project account (2026-09-24). Store API keys and recovery codes as entries with notes; export a copy of recovery codes to the personal account's manager as backup. |
 | Domain `sahajaseekers.com` registered | ✅ done 2026-09-24 |
-| GitHub path (A or B) | ⬜ decide |
+| GitHub path | ✅ decided 2026-12-21: repo stays under `kgautam2103` |
 | Supabase project | ⬜ |
 | Vercel project + domain | ⬜ |
 | Google Cloud: OAuth client, Sheets service account | ⬜ |
@@ -49,20 +49,22 @@ Nothing else should point at the root until a public landing page exists.
 
 ## 2. Code hosting — GitHub
 
-The repo is currently under KG's personal `kgautam2103`. Vercel's free Hobby plan can only deploy from repositories owned by the *personal* GitHub account it is signed in with, not from GitHub organizations (organizations require Vercel Pro). Two workable paths:
+**Decision (KG, 2026-12-21):** the repo stays under KG's personal account, `kgautam2103`, and Vercel signs in with that account. Vercel's free Hobby plan can deploy from a repository owned by the personal GitHub account it is signed in with, so this costs nothing and needs no transfer.
 
-| Option | How | Trade-off |
-|---|---|---|
-| **A — project GitHub account (recommended for free tier)** | Create GitHub user `novasahajameditation` with the project email; transfer the repo to it; add `kgautam2103` as a collaborator with admin | GitHub's terms allow one free personal account *per person*; a second account that represents the project is common practice but is a gray area. Vercel Hobby works. |
-| B — GitHub organization + Vercel Pro | Create org `nova-sahaja`, transfer the repo, connect Vercel Pro ($20/month) | Clean ownership; costs $20/month from day one |
+| Option considered | Why not |
+|---|---|
+| Second free GitHub account for the project | GitHub's terms allow one free account per person or legal entity; the only exception is a machine account used solely for automation |
+| GitHub organization + Vercel Pro | Clean ownership, but $20/month from day one. Move here if the project needs shared ownership |
 
-Either way: enable 2FA, protect `main` (require CI green before merge), and keep the repo public with no real data.
+**Trade-off:** code and hosting depend on KG's personal login. Keep its recovery codes in the vault.
+
+Enable 2FA, protect `main` (require CI green before merge), and keep the repo public with no real data.
 
 ## 3. Services (Phase 1)
 
 | Service | Sign in with | Create | Then | Lead time |
 |---|---|---|---|---|
-| **Vercel** | GitHub (project account) — Hobby | Import the repo; framework preset Next.js | Add domain `portal.sahajaseekers.com`; set env vars from `.env.example`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL` | none |
+| **Vercel** | GitHub (`kgautam2103`) — Hobby | Import the repo; framework preset Next.js | Add domain `portal.sahajaseekers.com`; set env vars from `.env.example`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL` | none |
 | **Supabase** | Google (project account) — Free | Organization "Nova Sahaja Meditation"; project in **us-east-1 (N. Virginia)**; save the DB password in the vault | Auth → Providers: enable Email (magic link) and Google (needs step 4); Auth → URL configuration: Site URL `https://portal.sahajaseekers.com`, redirect URLs `https://portal.sahajaseekers.com/auth/callback` and `http://localhost:3000/auth/callback`; **Auth → SMTP: use Resend** (Supabase's built-in mailer allows only a few emails per hour); run the migration with `npx supabase link` + `db push` | none |
 | **Inngest** | Google (project account) — Free | App `seeker-portal` | Install the Inngest ↔ Vercel integration; it sets `INNGEST_EVENT_KEY` / `INNGEST_SIGNING_KEY` on Vercel | none |
 | **Resend** | Google (project account) — Free | Add domain `notify.sahajaseekers.com`; add the DKIM/SPF/DMARC records at the registrar | API key → Vercel `RESEND_API_KEY`; webhook `https://portal.sahajaseekers.com/api/webhooks/resend` → signing secret; also configure Supabase Auth SMTP with it | DNS propagation minutes–hours; warm up sending volume gradually |
@@ -102,6 +104,6 @@ Create one Google Cloud project, `nova-sahaja-portal`:
 ## 8. Rules that apply everywhere
 
 - 2FA on every account; recovery codes in the vault.
-- KG's personal account is recovery/backup admin on Google, GitHub, Vercel, and Supabase — the portal must never depend on a single login (PRD open question 3).
+- KG's personal account is recovery/backup admin on Google and Supabase, and the owner on GitHub and Vercel — the portal should not depend on a single login (PRD open question 3), so GitHub and Vercel remain an open risk until ownership is shared.
 - Secrets exist only in Vercel environment variables, the vault, and local `.env.local`. The repository holds `.env.example` only.
 - Production Supabase access: the steward and the backup admin only.

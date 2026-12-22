@@ -1,14 +1,16 @@
-// Builds the Supabase migration from db/schema.sql (the readable, vendor-neutral source of truth).
-// Run: npm run db:migration
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+// Builds the Supabase flavor of db/schema.sql (the readable, vendor-neutral source of truth).
+// scripts/validate-db.sh loads it and compares it with the result of supabase/migrations, which are
+// written by hand and never edited once applied to the hosted project.
+import { readFileSync, writeFileSync } from "node:fs";
 
 const SRC = "db/schema.sql";
-const OUT = "supabase/migrations/20260923000000_initial.sql";
+const OUT = process.argv[2];
+if (!OUT) throw new Error("usage: build-supabase-schema.mjs <output file>");
 
 let sql = readFileSync(SRC, "utf8");
 
 function must(pattern, replacement, label) {
-  if (!pattern.test(sql)) throw new Error(`build-supabase-migration: expected to find ${label} in ${SRC}`);
+  if (!pattern.test(sql)) throw new Error(`build-supabase-schema: expected to find ${label} in ${SRC}`);
   sql = sql.replace(pattern, () => replacement);
 }
 
@@ -30,7 +32,7 @@ must(
   "app_user.id",
 );
 
-const header = `-- Generated from db/schema.sql by scripts/build-supabase-migration.mjs — do not edit by hand.
+const header = `-- Generated from db/schema.sql by scripts/build-supabase-schema.mjs — do not edit by hand.
 -- Differences from db/schema.sql: current_app_user_id() reads auth.uid(); app_user.id references auth.users;
 -- auth-user mirror trigger and role grants appended.
 
@@ -68,8 +70,9 @@ revoke all on all tables in schema public from anon;
 revoke execute on function intake_seeker(jsonb), intake_contact_check(text, text) from public, anon;
 revoke execute on function start_session(uuid, date), mark_attendance(jsonb), add_remark(jsonb),
   session_roster(uuid), recent_sessions(), is_first_visit(uuid, uuid) from public, anon;
+-- These two read role_assignment as the owner; they only ever answer about the caller.
+revoke execute on function is_admin(), visible_center_ids() from public, anon;
 `;
 
-mkdirSync("supabase/migrations", { recursive: true });
 writeFileSync(OUT, header + sql.trimEnd() + "\n" + footer);
 console.log(`wrote ${OUT} (${(header + sql + footer).length} bytes)`);

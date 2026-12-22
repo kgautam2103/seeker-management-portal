@@ -12,12 +12,11 @@
 begin;
 
 -- Fixtures: one region, two centers, one coordinator per center, one seeker at center 1.
-select set_config('app.user_id', '00000000-0000-0000-0000-000000000099', false);  -- bootstrap admin
+-- validate-db.sh has already created the admin as the owner: nobody can make themselves one.
+select set_config('app.user_id', '00000000-0000-0000-0000-000000000099', false);  -- act as the admin
 insert into app_user (id, email, full_name) values
-  ('00000000-0000-0000-0000-000000000099', 'admin@example.com', 'Admin'),
   ('00000000-0000-0000-0000-000000000021', 'vol1@example.com',  'Vol One'),
   ('00000000-0000-0000-0000-000000000022', 'vol2@example.com',  'Vol Two');
-insert into role_assignment (user_id, role) values ('00000000-0000-0000-0000-000000000099', 'admin');
 insert into region (id, name) values ('00000000-0000-0000-0000-000000000001', 'Test region');
 insert into center (id, region_id, name) values
   ('00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000001', 'Center one'),
